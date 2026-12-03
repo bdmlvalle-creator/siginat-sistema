@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión Médica Bomberil</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ================= LOGIN ================= -->
+    <section id="login">
+        <div class="aura a1"></div>
+        <div class="aura a2"></div>
+
+        <div class="login-box">
+            <div class="escudo"><img src="img/escudo_bomberos.png" alt="Escudo Bombero Nacional Bolivariano"></div>
+
+            <h2>CUERPO DE BOMBEROS TÁCHIRA</h2>
+            <p class="sub">Disciplina y Abnegación</p>
+            <p class="sub">SAN CRISTÓBAL · ÁREA MÉDICA</p>
+
+            <div class="separador">INICIO DE SESIÓN</div>
+
+            <form id="formLogin" autocomplete="off">
+                <div class="campo-icono">
+                    <span>👤</span>
+                    <input type="text" id="usuarioLogin" placeholder="Nombre de usuario" required>
+                </div>
+                <div class="campo-icono">
+                    <span>🔒</span>
+                    <input type="password" id="claveLogin" placeholder="Contraseña" required>
+                </div>
+                <button type="submit">INGRESAR AL SISTEMA</button>
+            </form>
+
+            <div id="errorLogin" role="alert"></div>
+
+            <div class="login-info">
+                Sistema de Gestión Médica Bomberil
+                <br>
+                <span class="demo-cred">© 2026 · Sistema de Gestión Médica Bomberil</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SISTEMA ================= -->
+    <div id="toasts"></div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContenido"></div>
+    </div>
+
+    <div id="sistema">
+        <div class="app">
+
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="escudo"><img src="img/escudo_bomberos.png" alt="Escudo Bombero Nacional Bolivariano"></div>
+                    <div>
+                        <strong>CUERPO DE BOMBEROS</strong><br>
+                        <small>ÁREA MÉDICA</small>
+                    </div>
+                </div>
+
+                <nav class="menu">
+                    <div class="menu-label">PRINCIPAL</div>
+                    <button data-modulo="inicio" class="activo" onclick="mostrar('inicio')"><span class="ico">🏠</span> Inicio</button>
+                    <button data-modulo="admision" onclick="mostrar('admision')"><span class="ico">➕</span> Gestión de admisión</button>
+
+                    <div class="menu-label">MÓDULOS CLÍNICOS</div>
+                    <button data-modulo="historias" onclick="mostrar('historias')"><span class="ico">📋</span> Historias clínicas</button>
+                    <button data-modulo="signos" onclick="mostrar('signos')"><span class="ico">❤️</span> Signos vitales</button>
+                    <button data-modulo="minutas" onclick="mostrar('minutas')"><span class="ico">📝</span> Minutas de enfermería</button>
+
+                    <div class="menu-label">OPERATIVO</div>
+                    <button data-modulo="movilidad" onclick="mostrar('movilidad')"><span class="ico">🚑</span> Movilidad y traslados</button>
+                    <button data-modulo="insumos" onclick="mostrar('insumos')"><span class="ico">🩹</span> Control de insumos</button>
+                    <button data-modulo="reportes" onclick="mostrar('reportes')"><span class="ico">📊</span> Reportes</button>
+
+                    <div class="menu-label" data-solo-admin>ADMINISTRACIÓN</div>
+                    <button data-modulo="usuarios" data-solo-admin onclick="mostrar('usuarios')"><span class="ico">🛡️</span> Usuarios y auditoría</button>
+                    <button data-modulo="configuracion" onclick="mostrar('configuracion')"><span class="ico">⚙️</span> Configuración</button>
+
+                    <button class="salir" onclick="cerrarSesion()"><span class="ico">🚪</span> Cerrar sesión</button>
+                </nav>
+
+                <div class="pie-menu">
+                    Sistema de Gestión Médica Bomberil<br>
+                    <b style="color:var(--dorado)">Versión 3.0</b>
+                </div>
+            </aside>
+
+            <main>
+                <header class="encabezado">
+                    <div>
+                        <h1>Sistema de Gestión Médica Bomberil</h1>
+                        <p>Área Médica · San Cristóbal</p>
+                    </div>
+
+                    <div class="usuario">
+                        <div class="avatar" id="avatarUsuario">B</div>
+                        <div>
+                            <strong id="nombreUsuario">Usuario</strong><span class="rol-badge" id="rolUsuario">—</span>
+                            <br>
+                            <span class="estado-dot">En línea</span>
+                        </div>
+                        <div class="reloj">
+                            <div class="hora" id="horaViva">--:--</div>
+                            <div class="fecha" id="fechaViva">...</div>
+                        </div>
+                        <button class="btn-tema" id="btnTema" onclick="cambiarTema()" title="Cambiar tema">🌙</button>
+                    </div>
+                </header>
+
+                <div class="contenido">
+
+                    <!-- ============ INICIO ============ -->
+                    <section class="pagina activa" id="inicio">
+                        <div class="titulo">
+                            <div class="icono-titulo">🏠</div>
+                            <div>
+                                <h2>Bienvenido al sistema</h2>
+                                <p>Panel principal de gestión médica bomberil.</p>
+                            </div>
+                        </div>
+
+                        <div class="estadisticas">
+                            <div class="estadistica">
+                                <div class="icono-stat">🧑‍⚕️</div>
+                                <div><strong id="cantidadPacientes">0</strong><small>Pacientes registrados</small></div>
+                            </div>
+                            <div class="estadistica oro-stat">
+                                <div class="icono-stat">📅</div>
+                                <div><strong id="consultasHoy">0</strong><small>Consultas registradas hoy</small></div>
+                            </div>
+                            <div class="estadistica rojo-stat">
+                                <div class="icono-stat">🚨</div>
+                                <div><strong id="criticas24h">0</strong><small>Alertas críticas de signos (24 h)</small></div>
+                            </div>
+                            <div class="estadistica verde-stat">
+                                <div class="icono-stat">⚠️</div>
+                                <div><strong id="cantidadAlertas">0</strong><small>Insumos con existencias bajas</small></div>
+                            </div>
+                        </div>
+
+                        <div id="alertaInsumosInicio"></div>
+                        <div id="alertasCriticasInicio"></div>
+
+                        <div class="tarjeta" data-modulo="historias">
+                            <div class="tarjeta-titulo">🔎 Búsqueda rápida de antecedentes (emergencia)</div>
+                            <div class="tarjeta-contenido">
+                                <div class="buscador">
+                                    <span>🔍</span>
+                                    <input id="buscarRapido" placeholder="Cédula o nombre del paciente..." oninput="renderResultados(this.value,'resultadosRapido')" autocomplete="off">
+                                </div>
+                                <div class="resultados" id="resultadosRapido"></div>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Accesos directos</div>
+                            <div class="tarjeta-contenido">
+                                <button class="boton rojo" data-modulo="admision" onclick="mostrar('admision')">➕ Registrar paciente</button>
+                                <button class="boton azul" data-modulo="signos" onclick="mostrar('signos')">❤️ Tomar signos vitales</button>
+                                <button class="boton azul" data-modulo="minutas" onclick="mostrar('minutas')">📝 Nueva minuta</button>
+                                <button class="boton gris" data-modulo="movilidad" onclick="mostrar('movilidad')">🚑 Registrar traslado</button>
+                                <button class="boton gris" data-modulo="reportes" onclick="mostrar('reportes')">📊 Reportes</button>
+                            </div>
+                        </div>
+
+                        <div class="aviso">
+                            <strong>👋 Bienvenido</strong> al Sistema de Gestión Médica del Cuerpo de Bomberos.
+                            Desde este panel puede gestionar pacientes, historias clínicas, signos vitales,
+                            minutas de enfermería, traslados e inventario de insumos. Cada acción queda
+                            registrada en la bitácora de auditoría.
+                        </div>
+                    </section>
+
+                    <!-- ============ ADMISIÓN ============ -->
+                    <section class="pagina" id="admision">
+                        <div class="titulo">
+                            <div class="icono-titulo">➕</div>
+                            <div>
+                                <h2>Gestión de admisión</h2>
+                                <p>Registro de información de pacientes y del caso atendido.</p>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Datos del paciente</div>
+                            <div class="tarjeta-contenido">
+                                <div id="alertaAdmision"></div>
+                                <form id="formPaciente">
+                                    <div class="formulario">
+                                        <div class="campo">
+                                            <label for="apellidos">Apellidos *</label>
+                                            <input id="apellidos" placeholder="Ej. Pérez Gómez" required>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="nombres">Nombres *</label>
+                                            <input id="nombres" placeholder="Ej. Juan Carlos" required>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="cedula">Cédula de identidad *</label>
+                                            <input id="cedula" placeholder="Ej. 12345678" required autocomplete="off">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="fechaNac">Fecha de nacimiento</label>
+                                            <input type="date" id="fechaNac">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="telefono">Teléfono</label>
+                                            <input id="telefono" placeholder="Ej. 0424-0000000">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="genero">Sexo</label>
+                                            <select id="genero">
+                                                <option value="">Seleccione</option>
+                                                <option>Femenino</option>
+                                                <option>Masculino</option>
+                                                <option>Otro</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo completo">
+                                            <label for="direccion">Dirección</label>
+                                            <input id="direccion" placeholder="Dirección de residencia">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="tipoIncidente">Tipo de incidente / accidente *</label>
+                                            <select id="tipoIncidente" required></select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="zona">Zona / parroquia</label>
+                                            <select id="zona"></select>
+                                        </div>
+                                        <div class="campo completo">
+                                            <label for="motivo">Motivo de consulta *</label>
+                                            <textarea id="motivo" rows="3" required placeholder="Describa el motivo de la consulta..."></textarea>
+                                        </div>
+                                        <div class="campo completo">
+                                            <label for="fotoCaso">Fotografía del caso (opcional, para registro y nota de prensa)</label>
+                                            <input type="file" id="fotoCaso" accept="image/*" onchange="previsualizarFoto(event)">
+                                            <img id="previewFoto" class="foto-preview" alt="Vista previa">
+                                        </div>
+                                    </div>
+                                    <div class="botones">
+                                        <button type="reset" class="boton gris" onclick="limpiarFoto()">✖ Limpiar</button>
+                                        <button class="boton rojo">✔ Registrar paciente</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="aviso">
+                            <strong>ℹ️ Nota:</strong> cada registro queda con un ID fijo que no puede modificarse,
+                            tal como se lleva en la oficina central. Puede imprimir la ficha o generar una nota de
+                            prensa (con la foto adjunta) para su envío digital.
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Pacientes registrados</div>
+                            <div class="tarjeta-contenido" style="padding-bottom:0">
+                                <div class="buscador">
+                                    <span>🔍</span>
+                                    <input id="buscarPaciente" placeholder="Buscar por nombre, cédula o tipo de incidente..." oninput="dibujarPacientes()">
+                                </div>
+                            </div>
+                            <div class="tabla-contenedor">
+                                <table>
+                                    <thead><tr><th>ID</th><th>Fecha</th><th>Paciente</th><th>Cédula</th><th>Tipo</th><th>Motivo</th><th class="acciones">Acciones</th></tr></thead>
+                                    <tbody id="tablaPacientes"></tbody>
+                                </table>
+                            </div>
+                            <div class="pie-tabla" id="pieTablaPacientes" style="display:none"></div>
+                        </div>
+                    </section>
+
+                    <!-- ============ HISTORIAS ============ -->
+                    <section class="pagina" id="historias">
+                        <div class="titulo">
+                            <div class="icono-titulo">📋</div>
+                            <div>
+                                <h2>Historias clínicas</h2>
+                                <p>Antecedentes, alergias y condiciones críticas por paciente.</p>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Buscar paciente</div>
+                            <div class="tarjeta-contenido">
+                                <div class="buscador">
+                                    <span>🔍</span>
+                                    <input id="buscarHistoria" placeholder="Ingrese cédula o nombre del paciente..." oninput="renderResultados(this.value,'resultadosHistoria')" autocomplete="off">
+                                </div>
+                                <div class="resultados" id="resultadosHistoria"></div>
+                            </div>
+                        </div>
+
+                        <div id="fichaHistoria"></div>
+                    </section>
+
+                    <!-- ============ SIGNOS VITALES ============ -->
+                    <section class="pagina" id="signos">
+                        <div class="titulo">
+                            <div class="icono-titulo">❤️</div>
+                            <div>
+                                <h2>Signos vitales</h2>
+                                <p>Captura rápida con alertas automáticas por valores fuera de rango.</p>
+                            </div>
+                        </div>
+
+                        <div id="alertaSignos"></div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Registrar toma de signos vitales</div>
+                            <div class="tarjeta-contenido">
+                                <form id="formSignos">
+                                    <div class="formulario">
+                                        <div class="campo completo">
+                                            <label for="pacienteSignos">Paciente (registrado en admisión) *</label>
+                                            <input id="pacienteSignos" list="listaPacientesSignos" required placeholder="Escriba cédula o nombre y elija de la lista..." autocomplete="off">
+                                            <datalist id="listaPacientesSignos"></datalist>
+                                        </div>
+                                    </div>
+                                    <div class="formulario tres" style="margin-top:16px">
+                                        <div class="campo"><label for="sv_sistolica">PA sistólica (mmHg)</label><input id="sv_sistolica" type="number" step="any" placeholder="120"></div>
+                                        <div class="campo"><label for="sv_diastolica">PA diastólica (mmHg)</label><input id="sv_diastolica" type="number" step="any" placeholder="80"></div>
+                                        <div class="campo"><label for="sv_fc">Frec. cardíaca (lpm)</label><input id="sv_fc" type="number" step="any" placeholder="75"></div>
+                                        <div class="campo"><label for="sv_fr">Frec. respiratoria (rpm)</label><input id="sv_fr" type="number" step="any" placeholder="16"></div>
+                                        <div class="campo"><label for="sv_temp">Temperatura (°C)</label><input id="sv_temp" type="number" step="any" placeholder="36.6"></div>
+                                        <div class="campo"><label for="sv_spo2">Saturación O₂ (%)</label><input id="sv_spo2" type="number" step="any" placeholder="98"></div>
+                                        <div class="campo"><label for="sv_glicemia">Glicemia (mg/dL)</label><input id="sv_glicemia" type="number" step="any" placeholder="95"></div>
+                                        <div class="campo">
+                                            <label for="avpu">Nivel de conciencia (AVPU)</label>
+                                            <select id="avpu">
+                                                <option value="">No evaluado</option>
+                                                <option>Alerta</option>
+                                                <option>Responde a la voz</option>
+                                                <option>Responde al dolor</option>
+                                                <option>No responde</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="formulario" style="margin-top:16px">
+                                        <div class="campo completo">
+                                            <label for="obsSignos">Observaciones</label>
+                                            <textarea id="obsSignos" rows="2" placeholder="Detalles de la toma..."></textarea>
+                                        </div>
+                                    </div>
+                                    <p class="ayuda" style="margin-top:12px">Rangos de referencia para adultos. Son una guía de apoyo y no sustituyen el criterio del personal médico (conviene validarlos con el médico responsable).</p>
+                                    <div class="botones">
+                                        <button type="reset" class="boton gris">✖ Limpiar</button>
+                                        <button class="boton rojo">💾 Guardar signos vitales</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Evolución del paciente</div>
+                            <div class="tarjeta-contenido">
+                                <div class="formulario">
+                                    <div class="campo">
+                                        <label for="pacienteEvolucion">Paciente</label>
+                                        <input id="pacienteEvolucion" list="listaPacientesSignos" placeholder="Cédula o nombre..." oninput="dibujarEvolucion()" autocomplete="off">
+                                    </div>
+                                    <div class="campo">
+                                        <label for="paramEvolucion">Parámetro</label>
+                                        <select id="paramEvolucion" onchange="dibujarEvolucion()"></select>
+                                    </div>
+                                </div>
+                                <div id="graficaEvolucion" style="margin-top:14px"></div>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Historial de signos vitales</div>
+                            <div class="tarjeta-contenido" style="padding-bottom:0">
+                                <div class="buscador">
+                                    <span>🔍</span>
+                                    <input id="filtroSignos" placeholder="Filtrar por paciente o cédula..." oninput="dibujarSignos()">
+                                </div>
+                            </div>
+                            <div class="tabla-contenedor">
+                                <table>
+                                    <thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Valores</th><th>Conciencia</th><th>Responsable</th></tr></thead>
+                                    <tbody id="tablaSignos"></tbody>
+                                </table>
+                            </div>
+                            <div class="pie-tabla" id="pieTablaSignos" style="display:none"></div>
+                        </div>
+                    </section>
+
+                    <!-- ============ MINUTAS ============ -->
+                    <section class="pagina" id="minutas">
+                        <div class="titulo">
+                            <div class="icono-titulo">📝</div>
+                            <div>
+                                <h2>Minutas de enfermería</h2>
+                                <p>Registro por guardia de procedimientos, novedades e insumos utilizados.</p>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Nueva minuta</div>
+                            <div class="tarjeta-contenido">
+                                <form id="formMinuta">
+                                    <div class="formulario">
+                                        <div class="campo">
+                                            <label for="fechaMinuta">Fecha *</label>
+                                            <input type="date" id="fechaMinuta" required>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="turnoMinuta">Turno *</label>
+                                            <select id="turnoMinuta" required>
+                                                <option>Mañana</option>
+                                                <option>Tarde</option>
+                                                <option>Noche</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="responsableMinuta">Personal responsable *</label>
+                                            <input id="responsableMinuta" required placeholder="Nombre del enfermero/a de guardia">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="pacienteMinuta">Paciente atendido (opcional)</label>
+                                            <input id="pacienteMinuta" list="listaPacientesMinuta" placeholder="Cédula o nombre..." autocomplete="off">
+                                            <datalist id="listaPacientesMinuta"></datalist>
+                                        </div>
+                                        <div class="campo completo">
+                                            <label for="procMinuta">Procedimientos realizados *</label>
+                                            <textarea id="procMinuta" rows="3" required placeholder="Ej. Curación de herida en antebrazo, toma de tensión arterial..."></textarea>
+                                        </div>
+                                        <div class="campo completo">
+                                            <label for="novedadesMinuta">Novedades de la guardia</label>
+                                            <textarea id="novedadesMinuta" rows="2" placeholder="Eventos relevantes, pendientes para el siguiente turno..."></textarea>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="insumoMinuta">Insumo utilizado (descuenta del inventario)</label>
+                                            <select id="insumoMinuta"></select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="cantInsumoMinuta">Cantidad utilizada</label>
+                                            <input id="cantInsumoMinuta" type="number" min="1" placeholder="Solo si eligió un insumo">
+                                        </div>
+                                    </div>
+                                    <div class="botones">
+                                        <button type="reset" class="boton gris" onclick="setTimeout(prepararMinuta,0)">✖ Limpiar</button>
+                                        <button class="boton rojo">💾 Guardar minuta</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Minutas registradas</div>
+                            <div class="tarjeta-contenido" style="padding-bottom:0">
+                                <div class="formulario">
+                                    <div class="campo">
+                                        <label for="filtroTurnoMinuta">Turno</label>
+                                        <select id="filtroTurnoMinuta" onchange="dibujarMinutas()">
+                                            <option value="">Todos</option><option>Mañana</option><option>Tarde</option><option>Noche</option>
+                                        </select>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="filtroFechaMinuta">Fecha</label>
+                                        <input type="date" id="filtroFechaMinuta" onchange="dibujarMinutas()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tabla-contenedor" style="margin-top:14px">
+                                <table>
+                                    <thead><tr><th>ID</th><th>Fecha</th><th>Turno</th><th>Responsable</th><th>Paciente</th><th>Procedimientos</th><th class="acciones">Acciones</th></tr></thead>
+                                    <tbody id="tablaMinutas"></tbody>
+                                </table>
+                            </div>
+                            <div class="pie-tabla" id="pieTablaMinutas" style="display:none"></div>
+                        </div>
+                    </section>
+
+                    <!-- ============ MOVILIDAD / TRASLADOS ============ -->
+                    <section class="pagina" id="movilidad">
+                        <div class="titulo">
+                            <div class="icono-titulo">🚑</div>
+                            <div>
+                                <h2>Control de movilidad y traslados</h2>
+                                <p>Registro de traslados en ambulancia y unidades bomberiles (planillas de movilidad).</p>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Registrar traslado</div>
+                            <div class="tarjeta-contenido">
+                                <form id="formTraslado">
+                                    <div class="formulario">
+                                        <div class="campo">
+                                            <label for="pacienteTraslado">Paciente (nombre o cédula) *</label>
+                                            <input id="pacienteTraslado" list="listaPacientes" required placeholder="Buscar paciente registrado..." autocomplete="off">
+                                            <datalist id="listaPacientes"></datalist>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="tipoTraslado">Tipo de traslado *</label>
+                                            <select id="tipoTraslado" required>
+                                                <option value="">Seleccione</option>
+                                                <option>Ambulancia - traslado primario</option>
+                                                <option>Ambulancia - traslado secundario</option>
+                                                <option>Vehículo bomberil</option>
+                                                <option>Otro</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="unidadTraslado">Unidad asignada</label>
+                                            <input id="unidadTraslado" placeholder="Ej. Ambulancia 01">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="estadoTraslado">Estado</label>
+                                            <select id="estadoTraslado">
+                                                <option>En traslado</option>
+                                                <option>Completado</option>
+                                                <option>Cancelado</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="origenTraslado">Origen *</label>
+                                            <input id="origenTraslado" required placeholder="Lugar del incidente">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="destinoTraslado">Destino *</label>
+                                            <input id="destinoTraslado" required placeholder="Centro asistencial">
+                                        </div>
+                                        <div class="campo completo">
+                                            <label for="observacionesTraslado">Observaciones</label>
+                                            <textarea id="observacionesTraslado" rows="2" placeholder="Detalles del traslado..."></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="botones">
+                                        <button type="reset" class="boton gris">✖ Limpiar</button>
+                                        <button class="boton rojo">✔ Registrar traslado</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Traslados registrados</div>
+                            <div class="tabla-contenedor">
+                                <table>
+                                    <thead><tr><th>ID</th><th>Fecha</th><th>Paciente</th><th>Tipo</th><th>Unidad</th><th>Origen → Destino</th><th>Estado</th><th class="acciones">Acciones</th></tr></thead>
+                                    <tbody id="tablaTraslados"></tbody>
+                                </table>
+                            </div>
+                            <div class="pie-tabla" id="pieTablaTraslados" style="display:none"></div>
+                        </div>
+                    </section>
+
+                    <!-- ============ INSUMOS ============ -->
+                    <section class="pagina" id="insumos">
+                        <div class="titulo">
+                            <div class="icono-titulo">🩹</div>
+                            <div>
+                                <h2>Control de insumos de primeros auxilios</h2>
+                                <p>Administración de materiales y suministros médicos.</p>
+                            </div>
+                        </div>
+
+                        <div class="estadisticas">
+                            <div class="estadistica">
+                                <div class="icono-stat">🧰</div>
+                                <div><strong id="totalTipos">0</strong><small>Tipos de insumos</small></div>
+                            </div>
+                            <div class="estadistica verde-stat">
+                                <div class="icono-stat">📦</div>
+                                <div><strong id="totalUnidades">0</strong><small>Unidades disponibles</small></div>
+                            </div>
+                            <div class="estadistica rojo-stat">
+                                <div class="icono-stat">⚠️</div>
+                                <div><strong id="totalBajos">0</strong><small>Existencias bajas o agotadas</small></div>
+                            </div>
+                        </div>
+
+                        <div id="alertaInsumos"></div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Registro de insumos</div>
+                            <div class="tarjeta-contenido">
+                                <form id="formInsumo">
+                                    <div class="formulario">
+                                        <div class="campo">
+                                            <label for="nombreInsumo">Nombre del insumo *</label>
+                                            <input id="nombreInsumo" placeholder="Ej. Gasas" required>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="categoria">Categoría</label>
+                                            <select id="categoria">
+                                                <option>Material de curación</option>
+                                                <option>Protección personal</option>
+                                                <option>Instrumental médico</option>
+                                                <option>Vendajes</option>
+                                                <option>Otros</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="cantidad">Cantidad *</label>
+                                            <input id="cantidad" type="number" min="1" required>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="unidad">Unidad de medida</label>
+                                            <select id="unidad">
+                                                <option>Unidades</option><option>Cajas</option><option>Paquetes</option>
+                                                <option>Rollos</option><option>Frascos</option><option>Litros</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="minimo">Existencia mínima *</label>
+                                            <input id="minimo" type="number" min="0" value="5" required>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="movimiento">Tipo de movimiento</label>
+                                            <select id="movimiento">
+                                                <option value="entrada">⬇ Entrada de insumos</option>
+                                                <option value="salida">⬆ Salida de insumos</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="botones">
+                                        <button type="reset" class="boton gris" onclick="setTimeout(()=>{$('minimo').value=5},0)">✖ Limpiar</button>
+                                        <button type="submit" class="boton rojo">💾 Guardar movimiento</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="aviso">
+                            <strong>⚠️ Importante:</strong> los insumos con cantidades iguales o inferiores a la
+                            existencia mínima aparecerán como existencias bajas, y el sistema notificará
+                            automáticamente para que se gestione el pedido. Los insumos agotados tendrán una
+                            alerta especial.
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Inventario de primeros auxilios</div>
+                            <div class="tarjeta-contenido" style="padding-bottom:0">
+                                <div class="buscador">
+                                    <span>🔍</span>
+                                    <input id="buscarInsumo" placeholder="Buscar insumo por nombre o categoría..." oninput="dibujarInventario()">
+                                </div>
+                            </div>
+                            <div class="tabla-contenedor">
+                                <table>
+                                    <thead><tr><th>ID</th><th>Insumo</th><th>Categoría</th><th>Cantidad</th><th>Unidad</th><th>Mínimo</th><th>Estado</th></tr></thead>
+                                    <tbody id="tablaInsumos"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Historial de movimientos de inventario</div>
+                            <div class="tabla-contenedor">
+                                <table>
+                                    <thead><tr><th>Fecha</th><th>Insumo</th><th>Movimiento</th><th>Cantidad</th><th>Responsable</th><th>Detalle</th></tr></thead>
+                                    <tbody id="tablaMovimientos"></tbody>
+                                </table>
+                            </div>
+                            <div class="pie-tabla" id="pieTablaMovimientos" style="display:none"></div>
+                        </div>
+                    </section>
+
+                    <!-- ============ REPORTES ============ -->
+                    <section class="pagina" id="reportes">
+                        <div class="titulo">
+                            <div class="icono-titulo">📊</div>
+                            <div>
+                                <h2>Reportes y estadísticas</h2>
+                                <p>Información para la directiva: admisiones, traslados, signos vitales e inventario.</p>
+                            </div>
+                        </div>
+
+                        <div class="solo-impresion" id="cabeceraImpresion"></div>
+
+                        <div class="tarjeta no-imprimir">
+                            <div class="tarjeta-titulo">Filtros del reporte</div>
+                            <div class="tarjeta-contenido">
+                                <div class="formulario">
+                                    <div class="campo">
+                                        <label for="periodoReporte">Período</label>
+                                        <select id="periodoReporte" onchange="dibujarReporte()">
+                                            <option value="diario">Diario (hoy)</option>
+                                            <option value="semanal" selected>Semanal (7 días)</option>
+                                            <option value="mensual">Mensual (30 días)</option>
+                                            <option value="trimestral">Trimestral (90 días)</option>
+                                            <option value="anual">Anual (365 días)</option>
+                                            <option value="todos">Todos los registros</option>
+                                        </select>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="tipoReporte">Tipo de incidente</label>
+                                        <select id="tipoReporte" onchange="dibujarReporte()"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="estadisticas">
+                            <div class="estadistica"><div class="icono-stat">🧑‍⚕️</div><div><strong id="repConsultas">0</strong><small>Consultas en el período</small></div></div>
+                            <div class="estadistica oro-stat"><div class="icono-stat">🚑</div><div><strong id="repTraslados">0</strong><small>Traslados en el período</small></div></div>
+                            <div class="estadistica verde-stat"><div class="icono-stat">📝</div><div><strong id="repMinutas">0</strong><small>Minutas en el período</small></div></div>
+                            <div class="estadistica rojo-stat"><div class="icono-stat">🚨</div><div><strong id="repCriticos">0</strong><small>Tomas con valores críticos</small></div></div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Reporte de pacientes</div>
+                            <div class="tabla-contenedor">
+                                <table>
+                                    <thead><tr><th>ID</th><th>Fecha</th><th>Paciente</th><th>Cédula</th><th>Tipo</th><th>Zona</th><th>Motivo</th></tr></thead>
+                                    <tbody id="tablaReporte"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Estadísticas</div>
+                            <div class="tarjeta-contenido">
+                                <div class="graficas">
+                                    <div>
+                                        <h3 class="subtitulo-seccion" style="margin-top:0">Por tipo de incidente</h3>
+                                        <div id="tortaTipo"></div>
+                                    </div>
+                                    <div>
+                                        <h3 class="subtitulo-seccion" style="margin-top:0">Distribución geográfica (por zona)</h3>
+                                        <div id="tortaZona"></div>
+                                    </div>
+                                    <div>
+                                        <h3 class="subtitulo-seccion">Traslados por estado</h3>
+                                        <div id="tortaTraslados"></div>
+                                    </div>
+                                    <div>
+                                        <h3 class="subtitulo-seccion">Insumos más utilizados (salidas)</h3>
+                                        <div id="barrasInsumos"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Resumen de inventario</div>
+                            <div class="tarjeta-contenido">
+                                <p>Tipos de insumos: <strong id="reporteTipos">0</strong></p>
+                                <p>Unidades disponibles: <strong id="reporteUnidades">0</strong></p>
+                                <p>Insumos con existencias bajas: <strong id="reporteBajos">0</strong></p>
+                                <div class="no-imprimir">
+                                    <button class="boton rojo" onclick="window.print()">🖨 Imprimir reporte</button>
+                                    <button class="boton azul" onclick="exportarReporteCSV()">📥 Exportar pacientes (CSV/Excel)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============ USUARIOS Y AUDITORÍA ============ -->
+                    <section class="pagina" id="usuarios">
+                        <div class="titulo">
+                            <div class="icono-titulo">🛡️</div>
+                            <div>
+                                <h2>Usuarios y auditoría</h2>
+                                <p>Gestión de cuentas, roles y bitácora de actividad del sistema.</p>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Crear usuario</div>
+                            <div class="tarjeta-contenido">
+                                <form id="formUsuario" autocomplete="off">
+                                    <div class="formulario">
+                                        <div class="campo">
+                                            <label for="nuevoNombre">Nombre completo *</label>
+                                            <input id="nuevoNombre" required>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="nuevoUsuario">Usuario *</label>
+                                            <input id="nuevoUsuario" required placeholder="Sin espacios, ej. mgarcia">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="nuevoRol">Rol *</label>
+                                            <select id="nuevoRol" required>
+                                                <option value="medico">Médico</option>
+                                                <option value="enfermero">Enfermería</option>
+                                                <option value="paramedico">Paramédico</option>
+                                                <option value="admin">Administrador</option>
+                                            </select>
+                                        </div>
+                                        <div class="campo">
+                                            <label for="nuevaClave">Contraseña temporal * (mín. 6 caracteres)</label>
+                                            <input id="nuevaClave" type="password" required minlength="6">
+                                        </div>
+                                    </div>
+                                    <div class="botones">
+                                        <button class="boton rojo">➕ Crear usuario</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Usuarios del sistema</div>
+                            <div class="tabla-contenedor">
+                                <table>
+                                    <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th class="acciones">Acciones</th></tr></thead>
+                                    <tbody id="tablaUsuarios"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="aviso">
+                            <strong>Permisos por rol:</strong> <b>Administrador</b> accede a todo; <b>Médico</b> a todos los módulos clínicos, traslados, insumos y reportes;
+                            <b>Enfermería</b> a admisión, historias, signos vitales, minutas e insumos; <b>Paramédico</b> a admisión, signos vitales, traslados y consulta de historias.
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Bitácora de auditoría</div>
+                            <div class="tarjeta-contenido" style="padding-bottom:0">
+                                <div class="buscador">
+                                    <span>🔍</span>
+                                    <input id="filtroBitacora" placeholder="Filtrar por usuario, acción o detalle..." oninput="dibujarBitacora()">
+                                </div>
+                            </div>
+                            <div class="tabla-contenedor">
+                                <table>
+                                    <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Detalle</th></tr></thead>
+                                    <tbody id="tablaBitacora"></tbody>
+                                </table>
+                            </div>
+                            <div class="pie-tabla" id="pieBitacora"></div>
+                            <div class="tarjeta-contenido no-imprimir">
+                                <button class="boton azul" onclick="exportarBitacoraCSV()">📥 Exportar bitácora (CSV)</button>
+                                <button class="boton gris" onclick="window.print()">🖨 Imprimir</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============ CONFIGURACIÓN ============ -->
+                    <section class="pagina" id="configuracion">
+                        <div class="titulo">
+                            <div class="icono-titulo">⚙️</div>
+                            <div>
+                                <h2>Configuración</h2>
+                                <p>Información institucional, seguridad de la cuenta y respaldo de datos.</p>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Datos institucionales</div>
+                            <div class="tarjeta-contenido">
+                                <p><strong>Escudo Bombero Nacional Bolivariano · Cuerpo de Bomberos San Cristóbal</strong></p>
+                                <p>Departamento Médico.<br>Sistema de Gestión Médica Bomberil · Versión 3.0</p>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Mi cuenta · cambiar contraseña</div>
+                            <div class="tarjeta-contenido">
+                                <form id="formClave" autocomplete="off">
+                                    <div class="formulario tres">
+                                        <div class="campo"><label for="claveActual">Contraseña actual</label><input id="claveActual" type="password" required></div>
+                                        <div class="campo"><label for="claveNueva">Nueva contraseña (mín. 6)</label><input id="claveNueva" type="password" required minlength="6"></div>
+                                        <div class="campo"><label for="claveRepite">Repetir nueva contraseña</label><input id="claveRepite" type="password" required minlength="6"></div>
+                                    </div>
+                                    <div class="botones"><button class="boton azul">🔑 Actualizar contraseña</button></div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta" data-solo-admin>
+                            <div class="tarjeta-titulo">Respaldo de datos</div>
+                            <div class="tarjeta-contenido">
+                                <p class="ayuda" style="margin-bottom:14px">Los datos se guardan en este navegador. Descargue respaldos periódicos para no perder información
+                                    y para pasarla a otro equipo. El respaldo incluye pacientes, historias, signos, minutas, traslados, inventario, usuarios y bitácora.</p>
+                                <button class="boton azul" onclick="exportarRespaldo()">💾 Descargar respaldo (.json)</button>
+                                <label class="boton gris" style="cursor:pointer;font-size:12.5px;color:var(--azul)">📂 Restaurar respaldo
+                                    <input type="file" accept="application/json,.json" style="display:none" onchange="importarRespaldo(event)">
+                                </label>
+                                <button class="boton rojo" onclick="restablecerSistema()">🗑 Borrar todos los datos</button>
+                            </div>
+                        </div>
+
+                        <div class="tarjeta">
+                            <div class="tarjeta-titulo">Próximos módulos en planificación</div>
+                            <div class="tarjeta-contenido">
+                                <p>🧠 <strong>Apoyo psicológico:</strong> seguimiento del área de psicología (pendiente de definir con la institución).</p>
+                                <p>🗄️ <strong>Base de datos relacional en servidor:</strong> migración de los datos del navegador a un servidor con base de datos.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <footer>© 2026 · Sistema de Gestión Médica Bomberil · Prototipo académico · v3.0</footer>
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
